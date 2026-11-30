@@ -19,9 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Publish
         env:
-          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          META_USER_TOKEN: ${{ secrets.META_USER_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
         run: python3 scripts/post_next.py
       - name: Save state
