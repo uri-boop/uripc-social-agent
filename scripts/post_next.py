@@ -9,7 +9,7 @@ import json, os, sys, time, uuid, urllib.request, urllib.parse, urllib.error
 G = "https://graph.facebook.com/v21.0"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DRY = os.environ.get("DRY_RUN") == "1"
-USER_TOKEN = os.environ.get("META_USER_TOKEN", "")
+USER_TOKEN = os.environ.get("META_USER_TOKEN", "") or os.environ.get("META_PAGE_TOKEN", "")
 
 
 def call(method, path, fields=None, files=None, token=None):

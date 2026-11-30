@@ -20,6 +20,7 @@ jobs:
       - name: Publish
         env:
           META_USER_TOKEN: ${{ secrets.META_USER_TOKEN }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
         run: python3 scripts/post_next.py
       - name: Save state
