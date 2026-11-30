@@ -1,0 +1,31 @@
+name: Publish next ad
+on:
+  schedule:
+    # Sun, Tue, Thu at 07:00 UTC (= 09:00-10:00 Israel). Edit to change frequency: https://crontab.guru
+    - cron: "0 7 * * 0,2,4"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (publish nothing)"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
+        run: python3 scripts/post_next.py
+      - name: Save state
+        run: |
+          git config user.name "ad-agent"; git config user.email "ad-agent@users.noreply.github.com"
+          git add state.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Mark ad as posted" && git push)
