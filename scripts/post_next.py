@@ -38,6 +38,8 @@ def main():
     p = todo[0]; print(f"Next: ad {p['id']} ({p['image']})")
     if DRY or not (TOKEN and PAGE and IG):
         print("DRY RUN / missing secrets - nothing published.\n" + p["caption"]); return
+    me = call("GET", "me", {"fields": "id,name"})
+    print("Token belongs to:", me.get("name"), "| matches FB_PAGE_ID:", str(me.get("id")) == PAGE.strip(), "| FB_PAGE_ID length:", len(PAGE), "| has whitespace:", PAGE != PAGE.strip(), "| IG_USER_ID length:", len(IG), "| token length:", len(TOKEN))
     img = open(f"{ROOT}/{p['image']}", "rb").read()
     # 1) upload photo unpublished to the page: gives a hosted image reused by Facebook post and Instagram
     ph = call("POST", f"{PAGE}/photos", {"published": "false"}, {"source": (os.path.basename(p["image"]), img)})["id"]
