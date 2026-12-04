@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Publishes the next unposted ad to a Facebook Page and an Instagram business account.
+"""Publishes the next unposted ad to Facebook, Instagram, and Google Business Profile.
 Env: META_USER_TOKEN or META_PAGE_TOKEN — a user/page access token with
      pages_manage_posts, instagram_basic, instagram_content_publish.
+     GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN — OAuth2
+     credentials for Google Business Profile API.
+     GBP_ACCOUNT_ID, GBP_LOCATION_ID — Google Business Profile identifiers.
      FB_PAGE_ID and IG_ACCOUNT_ID are hardcoded below.
      DRY_RUN=1 prints only."""
 import json, os, sys, time, uuid, urllib.request, urllib.parse, urllib.error
@@ -14,6 +17,13 @@ TOKEN = os.environ.get("META_USER_TOKEN", "") or os.environ.get("META_PAGE_TOKEN
 # --- Hardcoded IDs (from Meta Business Suite) ---
 FB_PAGE_ID = "1399932236909006"
 IG_ACCOUNT_ID = "17841400865377142"
+
+# --- Google Business Profile ---
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+GOOGLE_REFRESH_TOKEN = os.environ.get("GOOGLE_REFRESH_TOKEN", "")
+GBP_ACCOUNT_ID = os.environ.get("GBP_ACCOUNT_ID", "")
+GBP_LOCATION_ID = os.environ.get("GBP_LOCATION_ID", "")
 
 
 def call(method, path, fields=None, files=None, token=None):
@@ -65,6 +75,49 @@ def get_page_token():
     # Fallback: use the user token directly (may work if user is page admin)
     print("WARNING: Could not obtain a dedicated page token. Using user token as fallback.")
     return TOKEN
+
+
+def get_google_access_token():
+    """Exchange the refresh token for a fresh access token."""
+    data = urllib.parse.urlencode({
+        "client_id": GOOGLE_CLIENT_ID,
+        "client_secret": GOOGLE_CLIENT_SECRET,
+        "refresh_token": GOOGLE_REFRESH_TOKEN,
+        "grant_type": "refresh_token",
+    }).encode()
+    req = urllib.request.Request("https://oauth2.googleapis.com/token", data=data, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)["access_token"]
+    except (urllib.error.HTTPError, KeyError) as e:
+        print(f"WARNING: Could not get Google access token: {e}")
+        return None
+
+
+def post_to_gbp(caption, image_url, google_token):
+    """Create a LocalPost on Google Business Profile."""
+    url = (f"https://mybusiness.googleapis.com/v4/"
+           f"accounts/{GBP_ACCOUNT_ID}/locations/{GBP_LOCATION_ID}/localPosts")
+    post_body = {
+        "topicType": "STANDARD",
+        "languageCode": "he",
+        "summary": caption,
+    }
+    if image_url:
+        post_body["media"] = [{"mediaFormat": "PHOTO", "sourceUrl": image_url}]
+    body = json.dumps(post_body).encode()
+    headers = {
+        "Authorization": f"Bearer {google_token}",
+        "Content-Type": "application/json",
+    }
+    req = urllib.request.Request(url, data=body, method="POST", headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        err = e.read().decode()[:500]
+        print(f"WARNING: GBP post failed: {err}")
+        return None
 
 
 def main():
@@ -121,6 +174,20 @@ def main():
         print("Instagram post:", ig.get("id"))
     else:
         print("Skipped Instagram - no IG_ACCOUNT_ID configured.")
+
+    # 4) Google Business Profile post
+    if GOOGLE_CLIENT_ID and GOOGLE_REFRESH_TOKEN and GBP_ACCOUNT_ID and GBP_LOCATION_ID:
+        google_token = get_google_access_token()
+        if google_token:
+            gbp = post_to_gbp(p["caption"], url, google_token)
+            if gbp:
+                print("GBP post:", gbp.get("name"))
+            else:
+                print("WARNING: GBP posting failed (non-fatal).")
+        else:
+            print("WARNING: Could not obtain Google access token. Skipping GBP.")
+    else:
+        print("Skipped GBP - missing Google credentials or location IDs.")
 
     state["posted"].append(p["id"]); json.dump(state, open(sp, "w"), indent=1)
 
