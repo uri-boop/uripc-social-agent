@@ -1,10 +1,17 @@
 name: Publish next ad
 on:
   schedule:
-    # Sun, Tue, Thu at 07:00 UTC (= 09:00-10:00 Israel). Edit to change frequency: https://crontab.guru
+    # Feed posts: Sun, Tue, Thu at 07:00 UTC (= 09:00 Israel winter). Every 3rd one is a tip carousel.
     - cron: "0 7 * * 0,2,4"
+    # Stories: Sun-Thu at 08:30 UTC (= 10:30 Israel winter). Edit frequency: https://crontab.guru
+    - cron: "30 8 * * 0-4"
   workflow_dispatch:
     inputs:
+      kind:
+        description: "What to publish"
+        type: choice
+        options: [feed, story]
+        default: feed
       dry_run:
         description: "Dry run (publish nothing)"
         type: boolean
@@ -19,8 +26,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Publish
         env:
+          KIND: ${{ github.event.schedule == '30 8 * * 0-4' && 'story' || inputs.kind || 'feed' }}
           META_USER_TOKEN: ${{ secrets.META_USER_TOKEN }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          IG_LOCATION_ID: ${{ secrets.IG_LOCATION_ID }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
@@ -29,7 +38,8 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
         run: python3 scripts/post_next.py
       - name: Save state
+        if: always()
         run: |
           git config user.name "ad-agent"; git config user.email "ad-agent@users.noreply.github.com"
-          git add state.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "Mark ad as posted" && git push)
+          git add state.json report.md 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Update posting state" && git pull --rebase && git push)

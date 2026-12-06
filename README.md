@@ -1,9 +1,17 @@
 # URI PC – סוכן פרסום אוטומטי
-מפרסם מודעה אחת בכל הרצה לפייסבוק ולאינסטגרם, לפי `posts.json`, ומסמן אותה ב-`state.json`.
-## הגדרה (פעם אחת)
-1. Settings > Secrets and variables > Actions: להוסיף `META_PAGE_TOKEN`, `FB_PAGE_ID`, `IG_USER_ID`.
-2. Actions > Publish next ad > Run workflow (dry run) לבדיקה, ואז dry_run כבוי לפרסום אמיתי.
-## שינוי תדירות
-לערוך את שורת ה-cron ב-`.github/workflows/post.yml`.
-## עריכת טקסטים
-לערוך `caption` או `enabled` ב-`posts.json`.
+
+## מה הוא עושה
+- **פוסט בפיד** (ראשון, שלישי, חמישי 09:00): לפייסבוק, לאינסטגרם ולגוגל ביזנס. כל פוסט שלישי הוא קרוסלת טיפים מ-`content/tips.json`, והשאר מודעות מ-`posts.json`.
+- **סטורי** (ראשון–חמישי 10:30): לאינסטגרם, ולפייסבוק אם מותר, מתוך `content/stories.json`.
+- **כיתובים מתחלפים**: הכותרת מהמודעה, וגוף הטקסט וההנעה לפעולה מתחלפים (`scripts/captions.py`). מודעה עם `"fixed_caption": true` נשארת בדיוק כפי שנכתבה.
+- **האשטגים בתגובה ראשונה**, אם לטוקן יש הרשאת `instagram_manage_comments`. אחרת הם נשארים בכיתוב.
+- **תיוג מיקום**: לפי הכתובת של דף הפייסבוק, או לפי ה-Secret `IG_LOCATION_ID` אם הוגדר.
+- **מדידה**: כל הרצה קוראת נתונים מאינסטגרם (דורש `instagram_manage_insights`) וכותבת `report.md`. כשיש מספיק נתונים, כל חריץ רביעי של מודעה מפרסם מחדש את המודעה הכי מצליחה.
+
+## עריכה
+- טקסטים של מודעות: `posts.json` (`enabled: false` מוציא מודעה מהסבב).
+- טיפים וסטוריז: `content/tips.json`, `content/stories.json`. אחרי עריכה צריך לייצר מחדש את התמונות: `python3 scripts/make_images.py` (דורש Pillow).
+- תדירות: שורות ה-cron ב-`.github/workflows/post.yml`.
+
+## בדיקה ידנית
+Actions > Publish next ad > Run workflow: לבחור feed או story, עם dry run לבדיקה בלבד.
