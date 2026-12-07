@@ -38,6 +38,7 @@ BEST_OF_EVERY = 4       # every 4th ad slot re-posts a top performer
 BEST_OF_MIN_SCORED = 6  # ...once at least this many ads have insights
 BEST_OF_GAP_DAYS = 60   # don't repeat the same ad within this many days
 TODAY = datetime.date.today()
+WA_LINE = "💬 לחצו לוואטסאפ: https://wa.me/972547800270"  # clickable on Facebook only
 
 
 class ApiError(Exception):
@@ -305,7 +306,7 @@ def main():
     errors = []; ok = False
     # Facebook
     try:
-        f = {"message": f"{text}\n\n{tags}"}
+        f = {"message": f"{text}\n\n{WA_LINE}\n\n{tags}"}
         for i, (ph, _) in enumerate(uploads): f[f"attached_media[{i}]"] = json.dumps({"media_fbid": ph})
         print("Facebook post:", call("POST", f"{FB_PAGE_ID}/feed", f, token=tok).get("id")); ok = True
     except ApiError as e:
