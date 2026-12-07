@@ -101,7 +101,7 @@ def footer(d, W, H, pal, i, n):
     y = H - 110
     d.line((60, y - 30, W - 60, y - 30), fill=blend(title, bg, 0.18), width=2)
     d.text((W - 60, y), f"📞 {PHONE}".replace("📞 ", ""), font=font(44, "Black"), fill=title, anchor="ra")
-    d.text((W - 60 - d.textlength(PHONE, font=font(44, "Black")) - 20, y + 4), "URI PC ·", font=font(38, "Bold"),
+    d.text((W - 60 - d.textlength(PHONE, font=font(44, "Black")) - 20, y + 4), "URIpc ·", font=font(38, "Bold"),
            fill=acc if acc != bg else title, anchor="ra")
     # progress dots (RTL: first slide on the right)
     for k in range(n):

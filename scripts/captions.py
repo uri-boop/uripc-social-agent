@@ -3,7 +3,7 @@ The choice is deterministic (post id + cycle), so the same ad gets a different
 text in the next cycle. Edit the lists below freely."""
 
 PHONE = "054-7800270"
-SIGN = "אורי פליטי | URI PC – מחבר אנשים למחשבים"
+SIGN = "אורי פליטי | URIpc – מחבר אנשים למחשבים"
 
 BODIES = [
     "טכנאי מחשבים עד הבית, בטבעון, בחיפה ובעמק יזרעאל.\nשירות מקצועי, אמין ובמחירים נוחים.",
