@@ -3,5 +3,17 @@
   1,
   2,
   3
+ ],
+ "media": [
+  {
+   "key": "story-01",
+   "kind": "story",
+   "ig_id": "18040736141902594",
+   "date": "2026-12-07"
+  }
+ ],
+ "scores": {},
+ "stories_posted": [
+  "story-01"
  ]
 }
