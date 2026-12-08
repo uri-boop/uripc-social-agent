@@ -17,11 +17,18 @@
    "kind": "ad",
    "ig_id": "18127482647062224",
    "date": "2026-12-08"
+  },
+  {
+   "key": "story-02",
+   "kind": "story",
+   "ig_id": "18224379871356235",
+   "date": "2026-12-08"
   }
  ],
  "scores": {},
  "stories_posted": [
-  "story-01"
+  "story-01",
+  "story-02"
  ],
  "tips_posted": [
   "tip-01"
