@@ -16,19 +16,35 @@
    "key": "ad-4",
    "kind": "ad",
    "ig_id": "18127482647062224",
-   "date": "2026-12-08"
+   "date": "2026-12-08",
+   "stats": {
+    "reach": 16,
+    "saved": 0,
+    "likes": 0,
+    "comments": 1,
+    "shares": 0
+   }
   },
   {
    "key": "story-02",
    "kind": "story",
    "ig_id": "18224379871356235",
    "date": "2026-12-08"
+  },
+  {
+   "key": "story-03",
+   "kind": "story",
+   "ig_id": "18042908732892881",
+   "date": "2026-12-09"
   }
  ],
- "scores": {},
+ "scores": {
+  "ad-4": 19
+ },
  "stories_posted": [
   "story-01",
-  "story-02"
+  "story-02",
+  "story-03"
  ],
  "tips_posted": [
   "tip-01"
