@@ -5,7 +5,8 @@
   3,
   4,
   5,
-  6
+  6,
+  7
  ],
  "media": [
   {
@@ -89,7 +90,7 @@
    "ig_id": "17925104817531653",
    "date": "2026-12-15",
    "stats": {
-    "reach": 6,
+    "reach": 7,
     "saved": 0,
     "likes": 1,
     "comments": 1,
@@ -107,13 +108,19 @@
    "kind": "story",
    "ig_id": "18660261919005804",
    "date": "2026-12-16"
+  },
+  {
+   "key": "ad-7",
+   "kind": "ad",
+   "ig_id": "18662205094019217",
+   "date": "2026-12-17"
   }
  ],
  "scores": {
   "ad-4": 24,
   "ad-5": 13,
   "tip-02": 14,
-  "ad-6": 11
+  "ad-6": 12
  },
  "stories_posted": [
   "story-01",
@@ -129,6 +136,6 @@
   "tip-01",
   "tip-02"
  ],
- "feed_count": 4,
- "ad_slots": 3
+ "feed_count": 5,
+ "ad_slots": 4
 }
