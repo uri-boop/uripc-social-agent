@@ -13,7 +13,7 @@ Each run also refreshes Instagram insights for recent posts and writes report.md
 Env: META_PAGE_TOKEN (or META_USER_TOKEN); optional IG_LOCATION_ID;
      GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN,
      GBP_ACCOUNT_ID, GBP_LOCATION_ID; DRY_RUN=1 prints only."""
-import json, os, sys, time, uuid, datetime, urllib.request, urllib.parse, urllib.error
+import json, os, re, sys, time, uuid, datetime, urllib.request, urllib.parse, urllib.error
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from captions import ad_caption, tip_caption
 
@@ -166,13 +166,24 @@ def get_google_access_token():
         print(f"WARNING: Could not get Google access token: {e}"); return None
 
 
+PHONE_RE = re.compile(r"(\+?972|0)[\s-]?\d{1,2}[\s-]?\d{3}[\s-]?\d{4}|wa\.me/")
+
+
+def gbp_text(text):
+    """Google may remove posts with contact details in the text, so drop every
+    line with a phone number or WhatsApp link; the CALL button uses the profile's phone."""
+    lines = [l for l in text.split("\n") if not PHONE_RE.search(l)]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
 def post_to_gbp(text, image_url):
     if not (GOOGLE_CLIENT_ID and GOOGLE_REFRESH_TOKEN and GBP_ACCOUNT_ID and GBP_LOCATION_ID):
         print("Skipped GBP - missing Google credentials or location IDs."); return
     gt = get_google_access_token()
     if not gt: return
     url = f"https://mybusiness.googleapis.com/v4/accounts/{GBP_ACCOUNT_ID}/locations/{GBP_LOCATION_ID}/localPosts"
-    body = {"topicType": "STANDARD", "languageCode": "he", "summary": text[:1500]}
+    body = {"topicType": "STANDARD", "languageCode": "he", "summary": gbp_text(text)[:1500],
+            "callToAction": {"actionType": "CALL"}}
     if image_url: body["media"] = [{"mediaFormat": "PHOTO", "sourceUrl": image_url}]
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": f"Bearer {gt}", "Content-Type": "application/json"})
