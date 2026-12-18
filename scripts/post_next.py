@@ -176,19 +176,63 @@ def gbp_text(text):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
-def post_to_gbp(text, image_url):
-    if not (GOOGLE_CLIENT_ID and GOOGLE_REFRESH_TOKEN and GBP_ACCOUNT_ID and GBP_LOCATION_ID):
-        print("Skipped GBP - missing Google credentials or location IDs."); return
+def google_get(url, gt):
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {gt}"})
+    with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)
+
+
+def gbp_ids(gt):
+    """Account and location IDs: from secrets if set, else found once via the API.
+    IDs are not printed (public repo logs)."""
+    if GBP_ACCOUNT_ID and GBP_LOCATION_ID: return GBP_ACCOUNT_ID, GBP_LOCATION_ID
+    found = []
+    accts = google_get("https://mybusinessaccountmanagement.googleapis.com/v1/accounts", gt)
+    for a in accts.get("accounts", []):
+        aid = a["name"].split("/")[-1]
+        locs = google_get(f"https://mybusinessbusinessinformation.googleapis.com/v1/accounts/{aid}"
+                          "/locations?readMask=name,title&pageSize=100", gt)
+        for l in locs.get("locations", []):
+            found.append((aid, l["name"].split("/")[-1], l.get("title", "")))
+    match = [f for f in found if "uripc" in f[2].lower()] or (found if len(found) == 1 else [])
+    if len(match) != 1:
+        raise RuntimeError(f"GBP: found {len(found)} location(s), could not pick one")
+    print(f"GBP location: {match[0][2]}")
+    return match[0][0], match[0][1]
+
+
+def gbp_check():
+    """Dry-run check: token, IDs and posts API reachable. Publishes nothing."""
+    if not (GOOGLE_CLIENT_ID and GOOGLE_REFRESH_TOKEN):
+        print("GBP check: missing Google credentials."); return
     gt = get_google_access_token()
     if not gt: return
-    url = f"https://mybusiness.googleapis.com/v4/accounts/{GBP_ACCOUNT_ID}/locations/{GBP_LOCATION_ID}/localPosts"
+    try:
+        acc, loc = gbp_ids(gt)
+        google_get(f"https://mybusiness.googleapis.com/v4/accounts/{acc}/locations/{loc}/localPosts?pageSize=1", gt)
+        print("GBP check: OK")
+    except urllib.error.HTTPError as e:
+        print(f"GBP check failed: {e.code} {e.read().decode()[:400]}")
+    except (urllib.error.URLError, RuntimeError, KeyError) as e:
+        print(f"GBP check failed: {e}")
+
+
+def post_to_gbp(text, image_url):
+    if not (GOOGLE_CLIENT_ID and GOOGLE_REFRESH_TOKEN):
+        print("Skipped GBP - missing Google credentials."); return
+    gt = get_google_access_token()
+    if not gt: return
+    try:
+        acc, loc = gbp_ids(gt)
+    except (urllib.error.HTTPError, urllib.error.URLError, RuntimeError, KeyError) as e:
+        print(f"WARNING: GBP location lookup failed (non-fatal): {e}"); return
+    url = f"https://mybusiness.googleapis.com/v4/accounts/{acc}/locations/{loc}/localPosts"
     body = {"topicType": "STANDARD", "languageCode": "he", "summary": gbp_text(text)[:1500],
             "callToAction": {"actionType": "CALL"}}
     if image_url: body["media"] = [{"mediaFormat": "PHOTO", "sourceUrl": image_url}]
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": f"Bearer {gt}", "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=120) as r: print("GBP post:", json.load(r).get("name"))
+        with urllib.request.urlopen(req, timeout=120) as r: print("GBP post: OK", json.load(r).get("state", ""))
     except urllib.error.HTTPError as e:
         print(f"WARNING: GBP post failed (non-fatal): {e.read().decode()[:300]}")
 
@@ -311,7 +355,7 @@ def main():
     ig_caption = text if tags_in_comment else f"{text}\n\n{tags}"
     print(f"Next: {kind} {key} ({len(images)} image/s) | location: {loc or 'none'} | hashtags in comment: {tags_in_comment}")
     print("---- caption ----\n" + ig_caption + "\n-----------------")
-    if DRY: print("DRY RUN - nothing published."); return
+    if DRY: gbp_check(); print("DRY RUN - nothing published."); return
 
     uploads = [upload_unpublished(p, tok) for p in images]
     errors = []; ok = False
