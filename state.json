@@ -147,6 +147,12 @@
    "kind": "ad",
    "ig_id": "18113171905960952",
    "date": "2026-12-20"
+  },
+  {
+   "key": "story-10",
+   "kind": "story",
+   "ig_id": "18118529288138399",
+   "date": "2026-12-20"
   }
  ],
  "scores": {
@@ -166,7 +172,8 @@
   "story-06",
   "story-07",
   "story-08",
-  "story-09"
+  "story-09",
+  "story-10"
  ],
  "tips_posted": [
   "tip-01",
