@@ -66,7 +66,7 @@
    "ig_id": "18120601901038979",
    "date": "2026-12-13",
    "stats": {
-    "reach": 13,
+    "reach": 14,
     "saved": 0,
     "likes": 1,
     "comments": 1,
@@ -116,7 +116,7 @@
    "ig_id": "18662205094019217",
    "date": "2026-12-17",
    "stats": {
-    "reach": 12,
+    "reach": 13,
     "saved": 0,
     "likes": 1,
     "comments": 1,
@@ -146,22 +146,36 @@
    "key": "ad-8",
    "kind": "ad",
    "ig_id": "18113171905960952",
-   "date": "2026-12-20"
+   "date": "2026-12-20",
+   "stats": {
+    "reach": 8,
+    "saved": 0,
+    "likes": 1,
+    "comments": 1,
+    "shares": 0
+   }
   },
   {
    "key": "story-10",
    "kind": "story",
    "ig_id": "18118529288138399",
    "date": "2026-12-20"
+  },
+  {
+   "key": "story-11",
+   "kind": "story",
+   "ig_id": "18103567274102983",
+   "date": "2026-12-21"
   }
  ],
  "scores": {
   "ad-4": 24,
   "ad-5": 13,
-  "tip-02": 18,
+  "tip-02": 19,
   "ad-6": 17,
-  "ad-7": 17,
-  "tip-03": 18
+  "ad-7": 18,
+  "tip-03": 18,
+  "ad-8": 13
  },
  "stories_posted": [
   "story-01",
@@ -173,7 +187,8 @@
   "story-07",
   "story-08",
   "story-09",
-  "story-10"
+  "story-10",
+  "story-11"
  ],
  "tips_posted": [
   "tip-01",
