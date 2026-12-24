@@ -198,6 +198,12 @@
    "kind": "carousel",
    "ig_id": "18179236438402454",
    "date": "2026-12-24"
+  },
+  {
+   "key": "story-01",
+   "kind": "story",
+   "ig_id": "18125937146075351",
+   "date": "2026-12-24"
   }
  ],
  "scores": {
@@ -211,19 +217,7 @@
   "ad-9": 12
  },
  "stories_posted": [
-  "story-01",
-  "story-02",
-  "story-03",
-  "story-04",
-  "story-05",
-  "story-06",
-  "story-07",
-  "story-08",
-  "story-09",
-  "story-10",
-  "story-11",
-  "story-12",
-  "story-ad-011"
+  "story-01"
  ],
  "tips_posted": [
   "tip-01",
