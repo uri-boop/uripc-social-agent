@@ -174,7 +174,7 @@
    "ig_id": "17918565816288833",
    "date": "2026-12-22",
    "stats": {
-    "reach": 6,
+    "reach": 7,
     "saved": 0,
     "likes": 1,
     "comments": 1,
@@ -192,6 +192,12 @@
    "kind": "story",
    "ig_id": "17961798636317993",
    "date": "2026-12-23"
+  },
+  {
+   "key": "tip-04",
+   "kind": "carousel",
+   "ig_id": "18179236438402454",
+   "date": "2026-12-24"
   }
  ],
  "scores": {
@@ -202,7 +208,7 @@
   "ad-7": 18,
   "tip-03": 19,
   "ad-8": 14,
-  "ad-9": 11
+  "ad-9": 12
  },
  "stories_posted": [
   "story-01",
@@ -222,8 +228,9 @@
  "tips_posted": [
   "tip-01",
   "tip-02",
-  "tip-03"
+  "tip-03",
+  "tip-04"
  ],
- "feed_count": 8,
+ "feed_count": 9,
  "ad_slots": 6
 }
