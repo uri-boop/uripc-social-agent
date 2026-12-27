@@ -218,6 +218,12 @@
    "kind": "ad",
    "ig_id": "18162890971468488",
    "date": "2026-12-27"
+  },
+  {
+   "key": "story-02",
+   "kind": "story",
+   "ig_id": "18123884696107229",
+   "date": "2026-12-27"
   }
  ],
  "scores": {
@@ -232,7 +238,8 @@
   "tip-04": 9
  },
  "stories_posted": [
-  "story-01"
+  "story-01",
+  "story-02"
  ],
  "tips_posted": [
   "tip-01",
