@@ -263,5 +263,14 @@
   "tip-04"
  ],
  "feed_count": 10,
- "ad_slots": 7
+ "ad_slots": 7,
+ "linkedin": [
+  {
+   "guid": "ad-10-202612271415",
+   "title": "טיפ של טכנאי",
+   "text": "טיפ של טכנאי\n\nיש דברים שעדיף לא לנסות לבד.\nבדיקה מקצועית חוסכת זמן, כסף וקבצים שהלכו לאיבוד.\n\n📞 054-7800270\nאורי פליטי | URIpc – מחבר אנשים למחשבים\n\n🌐 uripc.com\n\n#URIPC #טכנאימחשבים #טיפיםלמחשב #נשר #קרייתטבעון #טכנאיעדהבית",
+   "image": "https://raw.githubusercontent.com/uri-boop/uripc-social-agent/main/images/ad-010.png",
+   "date": "Sun, 27 Dec 2026 14:15:00 +0000"
+  }
+ ]
 }

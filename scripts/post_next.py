@@ -2,7 +2,8 @@
 """URI PC social agent.
 
 KIND=feed  (default): publishes the next feed post to Facebook, Instagram and
-           Google Business Profile. Every 3rd feed post is a tip carousel; the
+           Google Business Profile, and adds it to linkedin.xml (an RSS feed that
+           Zapier watches and posts to the URIpc LinkedIn page). Every 3rd feed post is a tip carousel; the
            rest are ads from posts.json. Once enough data exists, every 4th ad
            slot re-posts a top performer (by Instagram insights).
 KIND=story: publishes the next story (content/stories.json) to Instagram and,
@@ -39,6 +40,8 @@ BEST_OF_MIN_SCORED = 6  # ...once at least this many ads have insights
 BEST_OF_GAP_DAYS = 60   # don't repeat the same ad within this many days
 TODAY = datetime.date.today()
 WA_LINE = "💬 לחצו לוואטסאפ: https://wa.me/972547800270"  # clickable on Facebook only
+RAW = "https://raw.githubusercontent.com/uri-boop/uripc-social-agent/main/"
+LI_KEEP = 10  # posts kept in linkedin.xml
 
 
 class ApiError(Exception):
@@ -237,6 +240,42 @@ def post_to_gbp(text, image_url):
         print(f"WARNING: GBP post failed (non-fatal): {e.read().decode()[:300]}")
 
 
+# ---------- LinkedIn (via Zapier: RSS by Zapier -> LinkedIn company update) ----------
+def linkedin_text(text, tags):
+    return f"{text}\n\n🌐 uripc.com\n\n{tags}".strip()
+
+
+def linkedin_add(state, key, text, tags, image):
+    """Adds the post to state and rewrites linkedin.xml. Zapier checks the file's raw
+    URL and posts each new item to the LinkedIn page. Never fails the run."""
+    try:
+        now = datetime.datetime.now(datetime.timezone.utc)
+        items = state.setdefault("linkedin", [])
+        items.append({"guid": f"{key}-{now:%Y%m%d%H%M}", "title": text.split("\n")[0].strip()[:100],
+                      "text": linkedin_text(text, tags), "image": RAW + image,
+                      "date": now.strftime("%a, %d %b %Y %H:%M:%S +0000")})
+        state["linkedin"] = items[-LI_KEEP:]
+        write_linkedin_feed(state)
+        print("LinkedIn feed: added", key)
+    except Exception as e:  # noqa: BLE001
+        print(f"WARNING: LinkedIn feed not updated (non-fatal): {e}")
+
+
+def write_linkedin_feed(state):
+    from xml.sax.saxutils import escape
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0">', "<channel>",
+           "<title>URIpc posts for LinkedIn</title>", "<link>https://uripc.com</link>",
+           "<description>Posts of the URIpc social agent, for LinkedIn via Zapier</description>",
+           "<language>he</language>"]
+    for it in reversed(state.get("linkedin", [])):  # newest first
+        out += ["<item>", f"<title>{escape(it['title'])}</title>", "<link>https://uripc.com</link>",
+                f'<guid isPermaLink="false">{escape(it["guid"])}</guid>', f"<pubDate>{it['date']}</pubDate>",
+                f"<description>{escape(it['text'])}</description>",
+                f'<enclosure url="{escape(it["image"])}" type="image/png" length="0"/>', "</item>"]
+    out += ["</channel>", "</rss>", ""]
+    open(f"{ROOT}/linkedin.xml", "w", encoding="utf8").write("\n".join(out))
+
+
 # ---------- insights ----------
 def metric_value(item):
     if "total_value" in item: return item["total_value"].get("value", 0) or 0
@@ -355,7 +394,10 @@ def main():
     ig_caption = text if tags_in_comment else f"{text}\n\n{tags}"
     print(f"Next: {kind} {key} ({len(images)} image/s) | location: {loc or 'none'} | hashtags in comment: {tags_in_comment}")
     print("---- caption ----\n" + ig_caption + "\n-----------------")
-    if DRY: gbp_check(); print("DRY RUN - nothing published."); return
+    if DRY:
+        gbp_check()
+        print("---- LinkedIn (via Zapier) ----\n" + linkedin_text(text, tags) + f"\nimage: {RAW}{images[0]}")
+        print("DRY RUN - nothing published."); return
 
     uploads = [upload_unpublished(p, tok) for p in images]
     errors = []; ok = False
@@ -391,6 +433,7 @@ def main():
         else: state["ad_slots"] = state.get("ad_slots", 0) + 1
         if kind == "ad": state["posted"].append(item["id"])
         if ig: state["media"].append({"key": key, "kind": kind, "ig_id": ig, "date": TODAY.isoformat()})
+        linkedin_add(state, key, text, tags, images[0])
         save(state, sp, posts, tips)
     if errors: sys.exit("ERRORS:\n" + "\n".join(errors))
 
