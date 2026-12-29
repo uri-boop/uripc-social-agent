@@ -268,7 +268,8 @@ def write_linkedin_feed(state):
            "<description>Posts of the URIpc social agent, for LinkedIn via Zapier</description>",
            "<language>he</language>"]
     for it in reversed(state.get("linkedin", [])):  # newest first
-        out += ["<item>", f"<title>{escape(it['title'])}</title>", "<link>https://uripc.com</link>",
+        out += ["<item>", f"<title>{escape(it['title'])}</title>",
+                f"<link>https://uripc.com/#{escape(it['guid'])}</link>",  # unique per item for Zapier's dedupe
                 f'<guid isPermaLink="false">{escape(it["guid"])}</guid>', f"<pubDate>{it['date']}</pubDate>",
                 f"<description>{escape(it['text'])}</description>",
                 f'<enclosure url="{escape(it["image"])}" type="image/png" length="0"/>', "</item>"]
