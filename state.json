@@ -176,7 +176,7 @@
    "ig_id": "17918565816288833",
    "date": "2026-12-22",
    "stats": {
-    "reach": 9,
+    "reach": 10,
     "saved": 0,
     "likes": 1,
     "comments": 1,
@@ -244,6 +244,12 @@
    "kind": "ad",
    "ig_id": "18125625100976160",
    "date": "2026-12-29"
+  },
+  {
+   "key": "story-04",
+   "kind": "story",
+   "ig_id": "18144897646711621",
+   "date": "2026-12-29"
   }
  ],
  "scores": {
@@ -254,14 +260,15 @@
   "ad-7": 19,
   "tip-03": 19,
   "ad-8": 15,
-  "ad-9": 14,
+  "ad-9": 15,
   "tip-04": 9,
   "ad-10": 9
  },
  "stories_posted": [
   "story-01",
   "story-02",
-  "story-03"
+  "story-03",
+  "story-04"
  ],
  "tips_posted": [
   "tip-01",
